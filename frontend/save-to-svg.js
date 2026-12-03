@@ -32,16 +32,28 @@ function svgHeader(pxCols, pxRows, colour){
 	var o = "";
 	o += `<?xml version="1.0" encoding="utf-8"?>\n`;
 	o += `<svg xmlns="http://www.w3.org/2000/svg" style="width: ${width}; height: ${height};" version="1.1" viewBox="0 0 ${width} ${height}">\n`;
-	o += `  <g stroke="${colour}" stroke-width="0.3" fill="${colour}">\n`;
+	o += `  <g stroke="${colour}" stroke-width="0.5" fill="${colour}">\n`;
 
 	return o;
 }
 
 function centersToSvg(pixelMat){
-	return `
-	<path d="M200 175 l0 -50 q0 -25 -25 -25 l-50 0 q-25 0 -25 25 l0 50 q0 25 25 25 l50 0 q25 0 25 -25 Z"/>
-    <path d="M100 75 l0 -50 q0 -25 -25 -25 l-50 0 q-25 0 -25 25 l0 50 q0 25 25 25 l50 0 q25 0 25 -25 Z"/>
-	`;
+	var o = "";
+	pixelMat.forEach(row => {row.forEach(px => {
+		if (px.getState()) {
+			const pos = px.getPosition();
+			const x = (pos[1] + 1) * 100;
+			const y = pos[0] * 100 + 75;
+			o += `<path d="M${x} ${y} l0 -50 q0 -25 -25 -25 l-50 0 q-25 0 -25 25 l0 50 q0 25 25 25 l50 0 q25 0 25 -25 Z"/>\n`
+		}
+	})
+	});
+
+	return o;
+
+	//<path d="M200 175 l0 -50 q0 -25 -25 -25 l-50 0 q-25 0 -25 25 l0 50 q0 25 25 25 l50 0 q25 0 25 -25 Z"/>
+    //<path d="M100 75 l0 -50 q0 -25 -25 -25 l-50 0 q-25 0 -25 25 l0 50 q0 25 25 25 l50 0 q25 0 25 -25 Z"/>
+	
 }
 
 function cornersToSvg(pixelMat){
