@@ -3,7 +3,8 @@
     ########################################### */
 
 import Pixel from './pixel.js';
-import { pixelToSvg } from './save-to-svg';
+import { pixelToSvg } from './save-to-svg.js';
+
 // --- State variables ----------------------------------------
 
 const PIXELS = [];
@@ -201,24 +202,10 @@ function assertSizeMatch(size, image) {
 function generateSvg() {
     //TODO: check that there is an image
 
-    var textFile = null;
-    var makeTextFile = function (text) {
-        var data = new Blob([text], {type: 'text/svg'});
+    const hrefSvg = pixelToSvg(PIXELS); // generate SVG text
 
-        if (textFile !== null) { 
-            // revoke object URL to avoid memory leaks 
-            // if replacing a previously generated file
-            window.URL.revokeObjectURL(textFile);
-        }
-
-        textFile = window.URL.createObjectURL(data);
-        return textFile;
-    }
-
-    textSvg = pixelToSvg(PIXELS); // generate SVG text
-    
     const link = document.getElementById('download-svg');
-    link.href = makeTextFile(textSvg);
+    link.href = hrefSvg;
     link.style.display = 'block';
 }
 
@@ -328,6 +315,12 @@ function runTest() { //DEBUG
     //const neighbours = c.getNeighbours()[0]?.getCorner((c.getOrientation() + 1) % 4).getNeighbours()[0]?.getState();
 
     PIXELS.forEach(e => e.forEach(refreshPixel));
+
+    var ttext = "";
+    ttext += "Hello\n";
+    ttext += "World\n";
+    ttext += "!";
+    console.log(ttext);
 
     //const result = neighbours ?? "nothing.";
 
