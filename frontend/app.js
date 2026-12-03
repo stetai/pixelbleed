@@ -3,7 +3,7 @@
     ########################################### */
 
 import Pixel from './pixel.js';
-
+import { pixelToSvg } from './save-to-svg';
 // --- State variables ----------------------------------------
 
 const PIXELS = [];
@@ -17,6 +17,7 @@ const elCanvasWidth     = $("setting-width");
 const elCanvasHeight    = $("setting-height");
 const elSaveSettings    = $("save-settings");
 
+const elGenerateSvg     = $("saving-svg");
 const elSaveAsJson      = $("saving-json");
 
 const elTester          = $("tester"); //DEBUG
@@ -32,6 +33,7 @@ async function init() {
 
     elSaveSettings.addEventListener('click', renderPainter);
 
+    elGenerateSvg.addEventListener('click', generateSvg);
     elSaveAsJson.addEventListener('click', saveJson);
 
     elTester.addEventListener('click', runTest); //DEBUG
@@ -195,6 +197,31 @@ function assertSizeMatch(size, image) {
 
 // Check if size has been set
 
+
+function generateSvg() {
+    //TODO: check that there is an image
+
+    var textFile = null;
+    var makeTextFile = function (text) {
+        var data = new Blob([text], {type: 'text/svg'});
+
+        if (textFile !== null) { 
+            // revoke object URL to avoid memory leaks 
+            // if replacing a previously generated file
+            window.URL.revokeObjectURL(textFile);
+        }
+
+        textFile = window.URL.createObjectURL(data);
+        return textFile;
+    }
+
+    textSvg = pixelToSvg(PIXELS); // generate SVG text
+    
+    const link = document.getElementById('download-svg');
+    link.href = makeTextFile(textSvg);
+    link.style.display = 'block';
+}
+
 // --- png
 
 // Check if size has been set
@@ -256,7 +283,7 @@ function handleToggle(e, row, col) {
     }
 
     if (e.shiftKey) { // Toggle corner mode
-        console.log(px.getCorner(orientation).getNeighboursStates()); //debug
+        //todo: toggle merging
         px.getCorner(orientation).toggleState();
     } else if (e.ctrlKey) { // Toggle individual corners
         px.getCorner(orientation).toggleState();
@@ -299,30 +326,6 @@ function runTest() { //DEBUG
     px.getCorner(0).setNeighbours(PIXELS[2][2], null);*/
     //const neighbours = px.getCorner(2).getNeighboursStates();
     //const neighbours = c.getNeighbours()[0]?.getCorner((c.getOrientation() + 1) % 4).getNeighbours()[0]?.getState();
-    for (let row=0;row<8;row++) {
-        for(let col=0;col<8;col++) {
-            const pix = PIXELS[row][col];
-            for (let o = 0; o<4; o++) {
-                const c = pix.getCorner(o); 
-                const state = c.getNeighbours()[0]?.getCorner((o+1)%4).getNeighbours()[0]?.getState();
-                if (state) {
-                    //c.toggleState();
-                }
-
-                if (c.getNeighboursStates()[1]) {
-                    c.toggleState();
-                }
-            }
-        }
-    }
-    /*for (let o = 0; o<4; o++) {
-        const c = px.getCorner(o%4);
-        const dg = c.getNeighbours()[0].getCorner((o+1)%4).getNeighbours()[0];
-        const state = dg.getState();
-        if (state) c.toggleState();
-
-        //if (c.getNeighboursStates()) c.toggleState();
-    }*/
 
     PIXELS.forEach(e => e.forEach(refreshPixel));
 
