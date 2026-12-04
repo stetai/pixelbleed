@@ -1,67 +1,124 @@
-/* 
-Pseudocode:
-
-def svg_path():
-	edge_pixels <- couloured pixels that have an uncoloured cell (its own corner, an adjacent corner or a neighboring pixel center)
-	while not all edges covered:
-		for all px in edge_pixels:
-			start_point <- find_start_point()
-			current_point <- start_point
-			is_straight_line <- True
-			do while current_point != start_point:
-				// determine how the pixel continues from there
-				
-				if is_straight_line:
-					if "corner of the right adjacent pixel is coloured":
-						paths.add('rR') // Rounded
-					else if "corner of the front right pixel is coloured:
-						paths.add('rA') // Angular
-					else if "corner of the front left pixel is coloured":
-						paths.add('fS') // Straight
-					else if "corner of the left adjacent pixel is coloured":
-						paths.add('lA')
-					else:
-						paths.add('lR')
-					
-				if !is_straight_line: //is corner
-					if "is round corner from the left":
-						if "front right corner is coloured and back left corner is coloured":
-							paths.add('lA') // Left Angular
-						else if "front right corner is coloured and back right corner is coloured":
-							paths.add('bS') // Back Straight
-						else if "front right corner is coloured":
-							paths.add('rA') // Right Angular
-						else if "front right pixel is coloured":
-							paths.add('rR') // Right Rounded
-                        else:
-                            paths.add('rS') // Forwards Straight
-					
-					if "is angular corner from the left" or "is straight corner line" or "is angular corner from the right":
-                        if "front right pixel is coloured":
-                            paths.add('rR') // Right Rounded
-                        else if "front left pixel is coloured":
-                            paths.add('fS') // Straight
-                        else:
-                            paths.add('lR') // Left Rounded
-
-                    if "is round corner from the right":
-                        if "front left pixel is coloured":
-                            paths.add('fS')
-                        else if "front left corner is coloured":
-                            paths.add('lR') // Left Rounded
-                        else if "back left corner is coloured":
-                            paths.add('lA')
-                        else if "back right corner is coloured"
-                            paths.add('bS') // Back Straight
-                        else:
-                            paths.add('rA')
-					
-			end do while
-		end for
-	end while
-end def
-	
-def find_start_point():
-	return a random point on a boundary where it goes from center boundary to corner boundary with coloured pixel on the left and the uncoloured cell on the right
-
+/*
+Save-to-svg.js
+Helper for writing image to svg file
 */
+
+import Pixel from "./pixel.js";
+
+/**
+ * Write matrix of Pixel objects to svg file.
+ * 
+ * @param {Pixel[][]} pixelMat 
+ */
+export function pixelToSvg(pixelMat) {
+	const pxRows = pixelMat.length;
+	const pxCols = pixelMat[0].length;
+	const colour = "#B00B0B";
+	const cornerSize = 42; // in percent of side length (0..50)
+
+	var textSvg = "";
+	textSvg += svgHeader(pxCols, pxRows, colour);
+	textSvg += centersToSvg(pixelMat, cornerSize);
+	textSvg += `\n`;
+	textSvg += cornersToSvg(pixelMat, cornerSize);
+	textSvg += svgFooter();
+
+	return hrefSvg(textSvg);
+}
+
+function svgHeader(pxCols, pxRows, colour){
+	const width = pxCols * 100;
+	const height = pxRows * 100;
+
+	var o = "";
+	o += `<?xml version="1.0" encoding="utf-8"?>\n`;
+	o += `<svg xmlns="http://www.w3.org/2000/svg" style="width: ${width}; height: ${height};" version="1.1" viewBox="0 0 ${width} ${height}">\n`;
+	o += `  <g stroke="${colour}" stroke-width="1" fill="${colour}">\n`;
+
+	return o;
+}
+
+function centersToSvg(pixelMat, cornerSize){
+	const cs = cornerSize;
+	var o = "";
+	pixelMat.forEach(row => {row.forEach(px => {
+		if (px.getState()) {
+			const pos = px.getPosition();
+			const x = (pos[1] + 1) * 100;
+			const y = (pos[0] + 1) * 100 - cs;
+			o += `    <path d="M${x} ${y} l0 -${100-2*cs} q0 -${cs} -${cs} -${cs} l-${100-2*cs} 0 q-${cs} 0 -${cs} ${cs} l0 ${100-2*cs} q0 ${cs} ${cs} ${cs} l${100-2*cs} 0 q${cs} 0 ${cs} -${cs} Z"/>\n`
+		}
+	})
+	});
+
+	return o;
+}
+
+/**
+ * 
+ * @param {*} pixelMat 
+ * @param {int} cornerSize Percentage of side that corner occupies, like radius, 0..50
+ * @returns 
+ */
+function cornersToSvg(pixelMat, cornerSize){
+	const cs = cornerSize;
+	var o = "";
+	pixelMat.forEach(row => {row.forEach(px => {
+		const pxCorners = px.getCorners();
+		pxCorners.forEach(c => {
+			if (c.getState()) {
+				const orientation = c.getOrientation();
+				const pxPos = px.getPosition();
+				const pxAbsPosX = pxPos[1] * 100
+				const pxAbsPosY = pxPos[0] * 100
+
+
+				if (orientation === 0) {
+					o += `    <path d="M${pxAbsPosX+100} ${pxAbsPosY+100} l0 -${cs} q0 ${cs} -${cs} ${cs} Z"/>\n`;
+				}
+				if (orientation === 1) {
+					o += `    <path d="M${pxAbsPosX+100} ${pxAbsPosY    } l-${cs} 0 q${cs} 0 ${cs} ${cs} Z"/>\n`;
+				}
+				if (orientation === 2) {
+					o += `    <path d="M${pxAbsPosX    } ${pxAbsPosY    } l0 ${cs} q0 -${cs} ${cs} -${cs} Z"/>\n`;
+				}
+				if (orientation === 3) {
+					o += `    <path d="M${pxAbsPosX    } ${pxAbsPosY+100} l${cs} 0 q-${cs} 0 -${cs} -${cs} Z"/>\n`;
+				}
+			}
+		})
+	})
+	});
+
+	return o;
+}
+
+function svgFooter(){
+	var o = "";
+	o += `  </g>\n`;
+	o += `</svg>\n`;
+
+	return o;
+}
+
+function hrefSvg(textSvg) {
+	var textFile = null;
+	var makeTextFile = function (text) {
+		var data = new Blob([text], {type: 'text/svg'});
+
+		if (textFile !== null) { 
+			// revoke object URL to avoid memory leaks 
+			// if replacing a previously generated file
+			window.URL.revokeObjectURL(textFile);
+		}
+
+		textFile = window.URL.createObjectURL(data);
+		return textFile;
+	}
+
+	return makeTextFile(textSvg);
+}
+
+export function testSvg() {
+	return hrefSvg("Hello World!");
+}
