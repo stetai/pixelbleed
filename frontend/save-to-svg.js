@@ -19,7 +19,7 @@ export function pixelToSvg(pixelMat) {
 	textSvg += svgHeader(pxCols, pxRows, colour);
 	textSvg += centersToSvg(pixelMat);
 	textSvg += `\n`;
-	textSvg += cornersToSvg(pixelMat);
+	textSvg += cornersToSvg(pixelMat, 25);
 	textSvg += svgFooter();
 
 	return hrefSvg(textSvg);
@@ -32,7 +32,7 @@ function svgHeader(pxCols, pxRows, colour){
 	var o = "";
 	o += `<?xml version="1.0" encoding="utf-8"?>\n`;
 	o += `<svg xmlns="http://www.w3.org/2000/svg" style="width: ${width}; height: ${height};" version="1.1" viewBox="0 0 ${width} ${height}">\n`;
-	o += `  <g stroke="${colour}" stroke-width="0.5" fill="${colour}">\n`;
+	o += `  <g stroke="${colour}" stroke-width="0.6" fill="${colour}">\n`;
 
 	return o;
 }
@@ -44,20 +44,50 @@ function centersToSvg(pixelMat){
 			const pos = px.getPosition();
 			const x = (pos[1] + 1) * 100;
 			const y = pos[0] * 100 + 75;
-			o += `<path d="M${x} ${y} l0 -50 q0 -25 -25 -25 l-50 0 q-25 0 -25 25 l0 50 q0 25 25 25 l50 0 q25 0 25 -25 Z"/>\n`
+			o += `    <path d="M${x} ${y} l0 -50 q0 -25 -25 -25 l-50 0 q-25 0 -25 25 l0 50 q0 25 25 25 l50 0 q25 0 25 -25 Z"/>\n`
 		}
 	})
 	});
 
 	return o;
-
-	//<path d="M200 175 l0 -50 q0 -25 -25 -25 l-50 0 q-25 0 -25 25 l0 50 q0 25 25 25 l50 0 q25 0 25 -25 Z"/>
-    //<path d="M100 75 l0 -50 q0 -25 -25 -25 l-50 0 q-25 0 -25 25 l0 50 q0 25 25 25 l50 0 q25 0 25 -25 Z"/>
-	
 }
 
-function cornersToSvg(pixelMat){
-	return "";
+/**
+ * 
+ * @param {*} pixelMat 
+ * @param {int} cornerSize Percentage of distance to center that corner occupies, like radius
+ * @returns 
+ */
+function cornersToSvg(pixelMat, cornerSize){
+	var o = "";
+	pixelMat.forEach(row => {row.forEach(px => {
+		const pxCorners = px.getCorners();
+		pxCorners.forEach(c => {
+			if (c.getState()) {
+				const orientation = c.getOrientation();
+				const pxPos = px.getPosition();
+				const pxAbsPosX = pxPos[1] * 100
+				const pxAbsPosY = pxPos[0] * 100
+
+
+				if (orientation === 0) {
+					o += `    <path d="M${pxAbsPosX+100} ${pxAbsPosY+100} l0 -25 q0 25 -25 25 Z"/>\n`;
+				}
+				if (orientation === 1) {
+					o += `    <path d="M${pxAbsPosX+100} ${pxAbsPosY    } l-25 0 q25 0 25 25 Z"/>\n`;
+				}
+				if (orientation === 2) {
+					o += `    <path d="M${pxAbsPosX    } ${pxAbsPosY    } l0 25 q0 -25 25 -25 Z"/>\n`;
+				}
+				if (orientation === 3) {
+					o += `    <path d="M${pxAbsPosX    } ${pxAbsPosY+100} l25 0 q-25 0 -25 -25 Z"/>\n`;
+				}
+			}
+		})
+	})
+	});
+
+	return o;
 }
 
 function svgFooter(){

@@ -57,12 +57,12 @@ export default class Pixel {
 class Corner {
 
     constructor(pixel, orientation) {
-        this.pixel = pixel;
-        this.orientation = orientation;
+        this.pixel = pixel;             // Pixel
+        this.orientation = orientation; // int
 
-        this.state = false;
+        this.state = false;             // boolean
 
-        this.neighbours = [null, null];
+        this.neighbours = [null, null]; // Pixel[2]
     }
 
     getPixel() {return this.pixel;}
