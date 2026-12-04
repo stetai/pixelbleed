@@ -40,6 +40,8 @@ then open http://localhost:8080.
 
 # Changelog
 
+- 261203, **v0.2.0-alpha**: Introduced saving to svg.
+- 261125, **v0.1.1-alpha**: Started logic for converting pixel matrix to svg file.
 - 260928, **v0.1.0-alpha**: Added default auto-merging behaviour when modifying pixels.
 - 260927, **v0.0.3-alpha**: Made UI worth lookin at. Pixels respond to interaction.
 - 260926, **v0.0.2-alpha**: Structured layout, created official logos.
